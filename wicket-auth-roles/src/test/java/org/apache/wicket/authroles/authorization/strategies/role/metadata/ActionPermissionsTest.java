@@ -91,35 +91,35 @@ class ActionPermissionsTest
 	void unauthorizeWithoutEarlierPermissions()
 	{
 		ActionPermissions permissions = new ActionPermissions();
-		assertNull(permissions.rolesFor(Action.ENABLE));
+		assertNull(permissions.rolesFor(Component.ENABLE));
 
-		permissions.unauthorize(Action.ENABLE, new Roles("ADMIN"));
+		permissions.unauthorize(Component.ENABLE, new Roles("ADMIN"));
 
 		assertEquals(new Roles(MetaDataRoleAuthorizationStrategy.NO_ROLE),
-			permissions.rolesFor(Action.ENABLE));
+			permissions.rolesFor(Component.ENABLE));
 	}
 
 	@Test
 	void unauthorizeAllReplacesEarlierRoles()
 	{
 		ActionPermissions permissions = new ActionPermissions();
-		permissions.authorize(Action.ENABLE, new Roles("ADMIN"));
+		permissions.authorize(Component.ENABLE, new Roles("ADMIN"));
 
-		permissions.unauthorizeAll(Action.ENABLE);
+		permissions.unauthorizeAll(Component.ENABLE);
 
 		assertEquals(new Roles(MetaDataRoleAuthorizationStrategy.NO_ROLE),
-			permissions.rolesFor(Action.ENABLE));
+			permissions.rolesFor(Component.ENABLE));
 	}
 
 	@Test
 	void authorizeAllRemovesEarlierRoles()
 	{
 		ActionPermissions permissions = new ActionPermissions();
-		permissions.authorize(Action.ENABLE, new Roles("ADMIN"));
+		permissions.authorize(Component.ENABLE, new Roles("ADMIN"));
 
-		permissions.authorizeAll(Action.ENABLE);
+		permissions.authorizeAll(Component.ENABLE);
 
-		assertNull(permissions.rolesFor(Action.ENABLE));
+		assertNull(permissions.rolesFor(Component.ENABLE));
 	}
 
 	/**
@@ -129,12 +129,12 @@ class ActionPermissionsTest
 	void changesDoNotAffectRolesThatWereReturnedBefore()
 	{
 		ActionPermissions permissions = new ActionPermissions();
-		permissions.authorize(Action.ENABLE, new Roles("ADMIN"));
-		Roles admin = permissions.rolesFor(Action.ENABLE);
+		permissions.authorize(Component.ENABLE, new Roles("ADMIN"));
+		Roles admin = permissions.rolesFor(Component.ENABLE);
 
-		permissions.authorize(Action.ENABLE, new Roles("USER"));
-		Roles both = permissions.rolesFor(Action.ENABLE);
-		permissions.unauthorize(Action.ENABLE, new Roles("ADMIN,USER"));
+		permissions.authorize(Component.ENABLE, new Roles("USER"));
+		Roles both = permissions.rolesFor(Component.ENABLE);
+		permissions.unauthorize(Component.ENABLE, new Roles("ADMIN,USER"));
 
 		assertEquals(new Roles("ADMIN"), admin);
 		assertEquals(new Roles("ADMIN,USER"), both);
@@ -146,7 +146,7 @@ class ActionPermissionsTest
 		MetaDataRoleAuthorizationStrategy strategy = new MetaDataRoleAuthorizationStrategy(
 			new Roles("USER")::hasAnyRole);
 		WebMarkupContainer component = new WebMarkupContainer("component");
-		MetaDataRoleAuthorizationStrategy.authorize(component, Action.ENABLE, "ADMIN");
+		MetaDataRoleAuthorizationStrategy.authorize(component, Component.ENABLE, "ADMIN");
 
 		CountDownLatch checking = new CountDownLatch(1);
 		AtomicBoolean changing = new AtomicBoolean(true);
@@ -154,7 +154,7 @@ class ActionPermissionsTest
 			boolean authorized = false;
 			while (changing.get() && !authorized)
 			{
-				authorized = strategy.isActionAuthorized(component, Action.ENABLE);
+				authorized = strategy.isActionAuthorized(component, Component.ENABLE);
 				checking.countDown();
 			}
 			return authorized;
@@ -162,7 +162,7 @@ class ActionPermissionsTest
 		checking.await();
 		for (int i = 0; i < 200_000 && !allowed.isDone(); i++)
 		{
-			MetaDataRoleAuthorizationStrategy.unauthorizeAll(component, Action.ENABLE);
+			MetaDataRoleAuthorizationStrategy.unauthorizeAll(component, Component.ENABLE);
 		}
 		changing.set(false);
 
@@ -178,14 +178,14 @@ class ActionPermissionsTest
 			CyclicBarrier start = new CyclicBarrier(2);
 			Future<?> other = inOtherThread(() -> {
 				start.await();
-				permissions.authorize(Action.ENABLE, new Roles("ADMIN"));
+				permissions.authorize(Component.ENABLE, new Roles("ADMIN"));
 				return null;
 			});
 			start.await();
-			permissions.authorize(Action.ENABLE, new Roles("USER"));
+			permissions.authorize(Component.ENABLE, new Roles("USER"));
 			other.get();
 
-			assertEquals(new Roles("ADMIN,USER"), permissions.rolesFor(Action.ENABLE));
+			assertEquals(new Roles("ADMIN,USER"), permissions.rolesFor(Component.ENABLE));
 		}
 	}
 
